@@ -1,0 +1,5 @@
+ pour tester :
+Email	Mot de passe	Rôle
+test@example.com	test123	ADMIN
+admin@redaction.com	admin123	ADMIN
+Testez la connexion : http://localhost:3000/login

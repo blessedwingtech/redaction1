@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  password      String?
+  image         String?
+  role          String    @default("WRITER")
+  trustScore    Float     @default(0.75)
+
+  articles          Article[]
+  corrections       Correction[]
+  expertValidations ExpertValidation[]
+  comments          Comment[]
+  smartBlocks       SmartBlock[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Article {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  excerpt   String?
+  content   String
+  imageUrl  String?
+  status    String   @default("DRAFT")
+
+  versionTree         String?
+  multimodalBlocks    String?
+  contextualFootnotes String?
+  liveDataBindings    String?
+  collaboratorStream  String?
+  trustBadges         String?
+
+  viewCount   Int    @default(0)
+  readingTime Int?
+  trustScore  Float  @default(0.75)
+  category   String? @default("actualites")  // Ajoutez ce champ
+
+  authorId          String
+  author            User               @relation(fields: [authorId], references: [id])
+  corrections       Correction[]
+  expertValidations ExpertValidation[]
+  comments          Comment[]
+  smartBlocks       SmartBlock[]
+
+  publishedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Correction {
+  id              String   @id @default(cuid())
+  articleId       String
+  article         Article  @relation(fields: [articleId], references: [id])
+  previousVersion String?
+  correctionText  String
+  reason          String
+  correctedBy     String
+  correctedAt     DateTime @default(now())
+
+  user User? @relation(fields: [correctedBy], references: [id])
+}
+
+model ExpertValidation {
+  id          String   @id @default(cuid())
+  articleId   String
+  article     Article  @relation(fields: [articleId], references: [id])
+  expertId    String
+  expert      User     @relation(fields: [expertId], references: [id])
+  isValidated Boolean  @default(false)
+  feedback    String?
+  validatedAt DateTime?
+}
+
+model Comment {
+  id         String   @id @default(cuid())
+  content    String
+  articleId  String
+  article    Article  @relation(fields: [articleId], references: [id])
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id])
+  isRebuttal Boolean  @default(false)
+  parentId   String?
+  createdAt  DateTime @default(now())
+}
+
+model SmartBlock {
+  id        String   @id @default(cuid())
+  type      String
+  data      String
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id])
+  createdBy String
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [createdBy], references: [id])
+}
